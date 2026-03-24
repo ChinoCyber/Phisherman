@@ -7,6 +7,8 @@ import { cx, formatTimestamp } from "@/lib/utils";
 
 type ResultsPanelProps = {
   scan: ScanRecord | null;
+  isGeneratingAi: boolean;
+  onRequestAi: (scan: ScanRecord) => Promise<void>;
 };
 
 function verdictChip(verdict: ScanRecord["analysis"]["verdict"]) {
@@ -29,15 +31,15 @@ function fieldValue(value: string) {
   return value || "No value provided.";
 }
 
-export function ResultsPanel({ scan }: ResultsPanelProps) {
+export function ResultsPanel({ scan, isGeneratingAi, onRequestAi }: ResultsPanelProps) {
   if (!scan) {
     return (
       <section className="panel p-6 sm:p-7">
         <div className="eyebrow">Analysis Output</div>
         <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white">Results Console</h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300">
-          Run a scan to get a stricter phishing score, numbered anomalies, highlighted suspicious text, and a concise
-          AI explanation.
+          Run a scan to get a stricter phishing score, numbered anomalies, highlighted suspicious text, and an
+          optional AI explanation.
         </p>
       </section>
     );
@@ -78,10 +80,15 @@ export function ResultsPanel({ scan }: ResultsPanelProps) {
           <div className="eyebrow">Analysis Output</div>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white">Results Console</h2>
           <p className="mt-2 text-sm text-slate-300">
-            Analysis completed {formatTimestamp(scan.createdAt)}. AI explanation source:{" "}
-            <span className="font-semibold text-slate-100">
-              {scan.ai.fallback ? "deterministic fallback" : scan.ai.model}
-            </span>
+            Analysis completed {formatTimestamp(scan.createdAt)}.{" "}
+            {scan.ai ? (
+              <>
+                AI explanation source:{" "}
+                <span className="font-semibold text-slate-100">{scan.ai.fallback ? "deterministic fallback" : scan.ai.model}</span>
+              </>
+            ) : (
+              <span className="font-semibold text-slate-100">Rule-based scan only</span>
+            )}
           </p>
         </div>
         <span className={verdictChip(scan.analysis.verdict)}>{scan.analysis.verdict}</span>
@@ -170,29 +177,48 @@ export function ResultsPanel({ scan }: ResultsPanelProps) {
         </div>
 
         <div className="space-y-6">
-          <div className="panel-soft p-5 sm:p-6">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">AI Summary</p>
-            <p className="mt-3 text-base leading-8 text-slate-100">{scan.ai.summary}</p>
+          {scan.ai ? (
+            <div className="panel-soft p-5 sm:p-6">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">AI Summary</p>
+              <p className="mt-3 text-base leading-8 text-slate-100">{scan.ai.summary}</p>
 
-            <div className="mt-5">
-              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Top 3 Red Flags</p>
-              <div className="mt-3 space-y-3">
-                {scan.ai.topRedFlags.map((flag, index) => (
-                  <div
-                    key={`${index}-${flag}`}
-                    className="rounded-2xl border border-orange-300/15 bg-orange-400/10 px-4 py-3 text-sm leading-7 text-orange-50"
-                  >
-                    {index + 1}. {flag}
-                  </div>
-                ))}
+              <div className="mt-5">
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Top 3 Red Flags</p>
+                <div className="mt-3 space-y-3">
+                  {scan.ai.topRedFlags.map((flag, index) => (
+                    <div
+                      key={`${index}-${flag}`}
+                      className="rounded-2xl border border-orange-300/15 bg-orange-400/10 px-4 py-3 text-sm leading-7 text-orange-50"
+                    >
+                      {index + 1}. {flag}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-5 rounded-2xl border border-emerald-300/15 bg-emerald-400/10 px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-emerald-100/80">Recommendation</p>
+                <p className="mt-2 text-sm leading-7 text-emerald-50">{scan.ai.recommendation}</p>
               </div>
             </div>
-
-            <div className="mt-5 rounded-2xl border border-emerald-300/15 bg-emerald-400/10 px-4 py-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-emerald-100/80">Recommendation</p>
-              <p className="mt-2 text-sm leading-7 text-emerald-50">{scan.ai.recommendation}</p>
+          ) : (
+            <div className="panel-soft p-5 sm:p-6">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">AI Follow-Up</p>
+              <h3 className="mt-3 text-xl font-semibold tracking-tight text-white">Add the AI explanation only when you want it</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-300">
+                The rule-based result is ready now. If you want a plain-English summary and recommendation, run the
+                optional AI follow-up on this same scan.
+              </p>
+              <button
+                type="button"
+                onClick={() => void onRequestAi(scan)}
+                disabled={isGeneratingAi}
+                className="mt-5 inline-flex items-center justify-center rounded-full bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {isGeneratingAi ? "Generating AI Follow-Up..." : "Analyze Further with AI"}
+              </button>
             </div>
-          </div>
+          )}
 
           <div className="panel-soft p-5 sm:p-6">
             <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Highlighted Email</p>

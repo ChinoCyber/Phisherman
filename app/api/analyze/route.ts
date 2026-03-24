@@ -28,6 +28,7 @@ export async function POST(request: Request) {
     }
 
     const payload = await request.json();
+    const includeAi = payload?.includeAi === true;
     const parsed = parseAnalyzeInput(payload);
 
     if (!parsed.input) {
@@ -40,9 +41,8 @@ export async function POST(request: Request) {
     }
 
     const input = parsed.input;
-
     const analysis = analyzeEmail(input);
-    const ai = await generateAiExplanation(input, analysis);
+    const ai = includeAi ? await generateAiExplanation(input, analysis) : null;
 
     const scan: ScanRecord = {
       id: crypto.randomUUID(),

@@ -71,7 +71,7 @@ export type ScanRecord = {
   createdAt: string;
   input: EmailInput;
   analysis: RuleAnalysis;
-  ai: AiExplanation;
+  ai: AiExplanation | null;
 };
 
 export type SampleEmail = {

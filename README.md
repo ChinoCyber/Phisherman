@@ -1,40 +1,36 @@
 # Phisherman
 
-Phisherman is a student-focused phishing analysis MVP built with Next.js, TypeScript, Tailwind CSS, and server-side OpenAI integration. It analyzes pasted email content with a deterministic rules engine first, then adds a plain-English explanation layer from the backend.
+Phisherman is a hybrid phishing analysis app built with Next.js, TypeScript, Tailwind CSS, and optional server-side OpenAI integration. It starts with a deterministic rules engine and lets the user choose whether to add AI explanation during the first scan or as a follow-up step afterward.
 
 ## Project Summary
 
-Phisherman helps students inspect suspicious emails such as fake university password resets, scholarship scams, internship scams, and package delivery scams. The app scores sender, links, pressure language, risky requests, and off-platform contact behavior, highlights suspicious text, and returns a final verdict from `Low risk` through `Likely phishing`.
+Phisherman helps students inspect suspicious emails such as fake university password resets, scholarship scams, internship scams, and package delivery scams. The app scores sender, links, pressure language, risky requests, and off-platform contact behavior, highlights suspicious text, and returns a verdict from `Low risk` through `Likely phishing`.
+
+## Hybrid Analysis Flow
+
+1. The user pastes email metadata and message text.
+2. The rules engine performs the first-pass phishing analysis.
+3. The user can choose one of two modes:
+   - rules-only analysis
+   - hybrid rules + AI analysis
+4. If the user starts with rules only, they can trigger AI follow-up later on the same result.
+5. The completed scan stays in the browser session only and is not written to disk.
 
 ## Features
 
 - Paste sender name, sender email, subject, and full email body into a guided analyzer.
 - Analyze partial emails without filling every field.
-- Deterministic phishing scoring with category breakdowns for:
-  - sender risk
-  - link risk
-  - language pressure risk
-  - sensitive request risk
-  - channel risk
+- Choose between rules-only analysis and hybrid rules + AI analysis.
+- Add AI explanation later with an `Analyze Further with AI` action.
+- Deterministic phishing scoring with category breakdowns for sender risk, link risk, language pressure, sensitive requests, and channel risk.
 - Combo scoring boosts for high-risk phishing behavior combinations.
-- Suspicious signal extraction for:
-  - urgent or manipulative language
-  - suspicious keywords
-  - password, payment, or personal-data requests
-  - mismatched or suspicious sender domains
-  - shortened or risky links
-  - fake school and IT wording patterns
-  - off-platform contact requests like text, call, WhatsApp, and Telegram
+- Suspicious signal extraction for urgent language, suspicious keywords, sensitive-data requests, suspicious sender domains, risky links, and off-platform contact requests.
 - Visual highlighting of suspicious email sections.
 - Numbered anomaly list in the analysis output.
-- Final verdict labels: `Low risk`, `Review carefully`, `Suspicious`, `Likely phishing`.
-- Server-side OpenAI explanation with:
-  - short summary
-  - top 3 red flags
-  - plain-English recommendation
+- Optional AI summary with top red flags and recommendation.
 - Stateless scan flow that does not retain analyzed email content on disk.
-- Fallback local explanation if no OpenAI API key is configured.
-- Input size limits and simple in-memory rate limiting for the analyze endpoint.
+- Fallback deterministic explanation when AI is requested but no OpenAI API key is configured.
+- Input size limits and simple in-memory rate limiting for API endpoints.
 
 ## Tech Stack
 
@@ -49,38 +45,33 @@ Phisherman helps students inspect suspicious emails such as fake university pass
 
 ```text
 .
-├── app
-│   ├── api
-│   │   ├── analyze/route.ts
-│   │   └── history/route.ts
-│   ├── globals.css
-│   ├── icon.svg
-│   ├── layout.tsx
-│   └── page.tsx
-├── components
-│   ├── analyzer-dashboard.tsx
-│   ├── highlighted-text.tsx
-│   ├── history-panel.tsx
-│   ├── results-panel.tsx
-│   └── score-ring.tsx
-├── data
-│   └── history.json
-├── lib
-│   ├── history-store.ts
-│   ├── openai.ts
-│   ├── rate-limit.ts
-│   ├── scoring.ts
-│   ├── security.ts
-│   ├── types.ts
-│   └── utils.ts
-├── .env.example
-├── .gitignore
-├── next.config.ts
-├── package.json
-├── postcss.config.js
-├── tailwind.config.ts
-├── tsconfig.json
-└── README.md
+|-- app
+|   |-- api
+|   |   |-- analyze/route.ts
+|   |   `-- explain/route.ts
+|   |-- globals.css
+|   |-- icon.svg
+|   |-- layout.tsx
+|   `-- page.tsx
+|-- components
+|   |-- analyzer-dashboard.tsx
+|   |-- highlighted-text.tsx
+|   |-- results-panel.tsx
+|   `-- score-ring.tsx
+|-- lib
+|   |-- openai.ts
+|   |-- rate-limit.ts
+|   |-- scoring.ts
+|   |-- security.ts
+|   |-- types.ts
+|   `-- utils.ts
+|-- sample_email.md
+|-- .env.example
+|-- next.config.ts
+|-- package.json
+|-- postcss.config.js
+|-- tailwind.config.ts
+`-- tsconfig.json
 ```
 
 ## How to Run
@@ -97,7 +88,7 @@ Phisherman helps students inspect suspicious emails such as fake university pass
    copy .env.example .env.local
    ```
 
-3. Add your OpenAI API key to `.env.local`:
+3. Add your OpenAI API key to `.env.local` if you want AI follow-up:
 
    ```env
    OPENAI_API_KEY=your_openai_api_key_here
@@ -111,15 +102,6 @@ Phisherman helps students inspect suspicious emails such as fake university pass
    ```
 
 5. Open `http://localhost:3000`.
-
-## How It Works
-
-1. The user pastes email metadata and message text.
-2. The backend runs deterministic rule-based phishing detection.
-3. Category scores and combo boosts are combined into a 0-100 risk score.
-4. The result is labeled as `Low risk`, `Review carefully`, `Suspicious`, or `Likely phishing`.
-5. The backend optionally calls OpenAI for a concise explanation and recommendation.
-6. The completed scan is returned to the browser for the current session only and is not written to disk.
 
 ## Future Improvements
 
