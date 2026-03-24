@@ -4,7 +4,7 @@ Phisherman is a student-focused phishing analysis MVP built with Next.js, TypeSc
 
 ## Project Summary
 
-Phisherman helps students inspect suspicious emails such as fake university password resets, scholarship scams, internship scams, and package delivery scams. The app scores sender, links, pressure language, risky requests, and off-platform contact behavior, highlights suspicious text, saves redacted scan history locally, and returns a final verdict from `Low risk` through `Likely phishing`.
+Phisherman helps students inspect suspicious emails such as fake university password resets, scholarship scams, internship scams, and package delivery scams. The app scores sender, links, pressure language, risky requests, and off-platform contact behavior, highlights suspicious text, and returns a final verdict from `Low risk` through `Likely phishing`.
 
 ## Features
 
@@ -32,7 +32,7 @@ Phisherman helps students inspect suspicious emails such as fake university pass
   - short summary
   - top 3 red flags
   - plain-English recommendation
-- Local JSON scan history dashboard with redacted stored content.
+- Stateless scan flow that does not retain analyzed email content on disk.
 - Fallback local explanation if no OpenAI API key is configured.
 - Input size limits and simple in-memory rate limiting for the analyze endpoint.
 
@@ -43,7 +43,6 @@ Phisherman helps students inspect suspicious emails such as fake university pass
 - TypeScript
 - Tailwind CSS
 - Node/Next API routes
-- Local JSON storage for MVP history
 - OpenAI JavaScript SDK on the backend only
 
 ## File Structure
@@ -120,13 +119,13 @@ Phisherman helps students inspect suspicious emails such as fake university pass
 3. Category scores and combo boosts are combined into a 0-100 risk score.
 4. The result is labeled as `Low risk`, `Review carefully`, `Suspicious`, or `Likely phishing`.
 5. The backend optionally calls OpenAI for a concise explanation and recommendation.
-6. The completed scan is redacted and then saved into local JSON history.
+6. The completed scan is returned to the browser for the current session only and is not written to disk.
 
 ## Future Improvements
 
 - Add attachment and QR-code detection.
 - Add domain reputation and WHOIS age checks.
 - Expand institution-aware matching for specific universities.
-- Support multi-user authentication and per-user history.
+- Support multi-user authentication with privacy-safe workflows.
 - Add exportable incident reports for campus IT teams.
 - Add test coverage for scoring edge cases and API routes.

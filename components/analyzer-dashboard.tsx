@@ -1,14 +1,9 @@
 "use client";
 
-import { startTransition, useState } from "react";
+import { useState } from "react";
 
-import { HistoryPanel } from "@/components/history-panel";
 import { ResultsPanel } from "@/components/results-panel";
 import { EmailInput, ScanRecord } from "@/lib/types";
-
-type AnalyzerDashboardProps = {
-  initialHistory: ScanRecord[];
-};
 
 const EMPTY_FORM: EmailInput = {
   senderName: "",
@@ -17,10 +12,9 @@ const EMPTY_FORM: EmailInput = {
   body: ""
 };
 
-export function AnalyzerDashboard({ initialHistory }: AnalyzerDashboardProps) {
+export function AnalyzerDashboard() {
   const [form, setForm] = useState<EmailInput>(EMPTY_FORM);
-  const [history, setHistory] = useState<ScanRecord[]>(initialHistory);
-  const [activeScan, setActiveScan] = useState<ScanRecord | null>(initialHistory[0] ?? null);
+  const [activeScan, setActiveScan] = useState<ScanRecord | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -31,19 +25,9 @@ export function AnalyzerDashboard({ initialHistory }: AnalyzerDashboardProps) {
     }));
   }
 
-  function loadScan(scan: ScanRecord) {
-    startTransition(() => {
-      setForm(scan.input);
-      setActiveScan(scan);
-      setError("");
-    });
-  }
-
   function clearForm() {
-    startTransition(() => {
-      setForm(EMPTY_FORM);
-      setError("");
-    });
+    setForm(EMPTY_FORM);
+    setError("");
   }
 
   async function handleAnalyze(event: React.FormEvent<HTMLFormElement>) {
@@ -63,20 +47,13 @@ export function AnalyzerDashboard({ initialHistory }: AnalyzerDashboardProps) {
       const payload = (await response.json()) as {
         error?: string;
         scan?: ScanRecord;
-        historyEntry?: ScanRecord;
       };
 
       if (!response.ok || !payload.scan) {
         throw new Error(payload.error || "Unable to analyze this email.");
       }
 
-      startTransition(() => {
-        const liveScan = payload.scan as ScanRecord;
-        const historyEntry: ScanRecord = payload.historyEntry ?? liveScan;
-
-        setActiveScan(liveScan);
-        setHistory((current) => [historyEntry, ...current.filter((item) => item.id !== historyEntry.id)].slice(0, 30));
-      });
+      setActiveScan(payload.scan);
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : "Unable to analyze this email.");
     } finally {
@@ -184,18 +161,12 @@ export function AnalyzerDashboard({ initialHistory }: AnalyzerDashboardProps) {
                 >
                   {isSubmitting ? "Scanning..." : "Analyze Email"}
                 </button>
-                <p className="text-sm text-slate-400">
-                  The API key stays server-side. Stored history is redacted before it is written to disk.
-                </p>
+                <p className="text-sm text-slate-400">The API key stays server-side. Email scans are not saved.</p>
               </div>
             </form>
           </section>
 
           <ResultsPanel scan={activeScan} />
-        </div>
-
-        <div className="space-y-6">
-          <HistoryPanel history={history} activeId={activeScan?.id} onSelect={loadScan} />
         </div>
       </div>
     </main>

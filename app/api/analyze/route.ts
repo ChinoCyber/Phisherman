@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { saveScan } from "@/lib/history-store";
 import { generateAiExplanation } from "@/lib/openai";
 import { getClientKey, consumeAnalyzeRateLimit } from "@/lib/rate-limit";
 import { analyzeEmail } from "@/lib/scoring";
-import { redactScanForStorage, parseAnalyzeInput } from "@/lib/security";
+import { parseAnalyzeInput } from "@/lib/security";
 import { ScanRecord } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -53,11 +52,8 @@ export async function POST(request: Request) {
       ai
     };
 
-    await saveScan(scan);
-
     return NextResponse.json({
-      scan,
-      historyEntry: redactScanForStorage(scan)
+      scan
     });
   } catch {
     return NextResponse.json(
